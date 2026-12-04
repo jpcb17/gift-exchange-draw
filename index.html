@@ -5,78 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gift Exchange Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE: warm, playful, party-table friendly; few words, big buttons.
-   IDEA: a stack of paper gift tags tied with string, one per guest.
-   PICTURE: the working board of hanging tags; the reveal is a big tag you untie.
-   COLOUR and TYPE: evergreen field, cranberry tags, gold string; Berkshire Swash titles, Nunito body.
-   LAYOUT: one column: title, the tool itself, small help line; stacks cleanly at phone width. */
+/* VOICE: warm, family-party friendly; clean app cards like the sample Pau shared.
+   IDEA: a Christmas card banner over a tidy app: white cards on a soft snowy ground.
+   PICTURE: red banner with string lights, snowy hills, pine trees and a wrapped gift.
+   COLOUR and TYPE: evergreen #145a3a, cranberry #c62828, gold lights; Pacifico banner title, Poppins UI.
+   LAYOUT: one column: banner, then the same screens as before; stacks cleanly at phone width. */
 :root{color-scheme:light dark;
- --bg:light-dark(#0f3d2e,#08241b);--panel:light-dark(#fffaf0,#11372a);--ink:light-dark(#1d2a24,#f4efe4);
- --on:#fdf7ea;--red:#c8102e;--red2:#9e0c24;--gold:#e2b33c;--muted:light-dark(#5b6b63,#b7c7bd);--line:light-dark(#e5dccb,#21503f)}
+ --bg:light-dark(#f3f5f1,#0b1f17);--panel:light-dark(#ffffff,#132d22);--ink:light-dark(#1d2b24,#eef3ef);
+ --green:#145a3a;--green2:#0f4a2f;--red:#c62828;--red2:#a51f1f;--gold:#f2b632;
+ --muted:light-dark(#5f6d66,#a9bab1);--line:light-dark(#e3e8e3,#24443a);--soft:light-dark(#f1f6f2,#0f261c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
- background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px),radial-gradient(circle at 70% 30%,rgba(255,255,255,.06) 0 2px,transparent 3px);background-size:90px 90px,130px 130px}
-.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
-h1{font:400 clamp(34px,6vw,52px)/1.05 "Berkshire Swash",Georgia,serif;margin:0 0 6px;text-wrap:balance;color:var(--on)}
-.sub{margin:0 0 24px;color:#cfe0d6;max-width:60ch}
-.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px rgba(0,0,0,.28)}
-h2{font:400 26px/1.1 "Berkshire Swash",Georgia,serif;margin:0 0 12px}
-label{font-weight:700;display:block;margin:0 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:linear-gradient(180deg,var(--green) 0,var(--green) 140px,transparent 140px),
+ radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.14) 0 1.5px,transparent 2.5px);
+ background-size:100% 100%,70px 70px,110px 110px;background-repeat:no-repeat,repeat-x,repeat-x}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 56px}
+.banner{position:relative;border-radius:20px;overflow:hidden;margin:0 0 22px;box-shadow:0 14px 34px rgba(0,0,0,.22);background:linear-gradient(160deg,#d32f2f,#a91d1d 70%);aspect-ratio:16/6;min-height:170px}
+.banner svg{position:absolute;inset:0;width:100%;height:100%}
+.banner h1{position:absolute;left:5%;top:50%;transform:translateY(-62%) rotate(-5deg);margin:0;font:400 clamp(26px,6.2vw,50px)/1.15 Pacifico,cursive;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18);max-width:60%}
+.sub{margin:0 0 20px;color:var(--muted);max-width:60ch}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 6px 22px rgba(20,60,40,.10);border:1px solid var(--line)}
+h2{font:700 22px/1.2 Poppins,system-ui,sans-serif;margin:0 0 12px}
+label{font-weight:600;display:block;margin:0 0 6px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-input[type=text],input[type=password]{flex:1 1 220px;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#0c2d22);color:var(--ink);min-height:46px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button{font:inherit;font-weight:800;min-height:46px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff}
-button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allowed}
-.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}.ghost:hover{background:var(--line)}
+input[type=text],input[type=password]{flex:1 1 220px;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fff,#0f261c);color:var(--ink);min-height:46px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--green);color:#fff}
+button:hover{background:var(--green2)}button:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.ghost:hover{background:var(--soft)}
 .small{min-height:38px;padding:6px 12px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.chip{display:inline-flex;align-items:center;gap:6px;background:light-dark(#f3ead8,#0c2d22);border:2px solid var(--line);padding:4px 6px 4px 14px;border-radius:999px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);padding:4px 6px 4px 14px;border-radius:999px;font-weight:600}
 .chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;line-height:1}
 .chip button:hover{background:var(--line)}
 .hint{color:var(--muted);font-size:14px;margin:8px 0 0}
-.err{color:var(--red);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
 .tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 14px;padding-top:26px}
-.tag{position:relative;width:100%;background:var(--red);color:#fff;border-radius:10px 10px 14px 14px;padding:26px 12px 16px;text-align:center;font-weight:800;font-size:17px;
+.tag{position:relative;width:100%;background:var(--red);color:#fff;border-radius:10px 10px 14px 14px;padding:26px 12px 16px;text-align:center;font-weight:600;font-size:16px;
  clip-path:polygon(18% 0,82% 0,100% 16%,100% 100%,0 100%,0 16%);min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:transform .2s}
+.tag:hover{background:var(--red2);transform:rotate(-2deg)}
 .tag::before{content:"";position:absolute;top:9px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 2px var(--gold)}
 .tagbox{position:relative}.tagbox::before{content:"";position:absolute;left:50%;top:-26px;height:38px;border-left:2px dashed var(--gold)}
-.tag:hover{transform:rotate(-2deg)}.tag.seen{background:#6d7d75}.tag small{font-weight:600;font-size:13px;opacity:.9}
-.tag:disabled{opacity:1}
-.big{max-width:420px;margin:8px auto 0;text-align:center}
-.bigtag{background:var(--red);color:#fff;padding:46px 22px 30px;clip-path:polygon(16% 0,84% 0,100% 14%,100% 100%,0 100%,0 14%);border-radius:12px;position:relative}
+.tag.seen{background:#8a9a91}.tag small{font-weight:500;font-size:12px;opacity:.92}
+.big{max-width:440px;margin:8px auto 0;text-align:center}
+.bigtag{background:linear-gradient(160deg,#d32f2f,#a91d1d);color:#fff;padding:46px 22px 30px;clip-path:polygon(16% 0,84% 0,100% 14%,100% 100%,0 100%,0 14%);border-radius:12px;position:relative}
 .bigtag::before{content:"";position:absolute;top:14px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 3px var(--gold)}
-.bigtag .to{font-size:15px;opacity:.9}.bigtag .who{font:400 clamp(34px,8vw,48px)/1.1 "Berkshire Swash",Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
-.cover{background:var(--gold);color:#2a1d00;border-radius:12px;padding:30px 18px;font-weight:800;font-size:18px;width:100%;min-height:140px}
-.cover:hover{background:#f0c55a}
+.bigtag .to{font-size:15px;opacity:.92}.bigtag .who{font:400 clamp(30px,7vw,44px)/1.3 Pacifico,cursive;margin:6px 0;overflow-wrap:anywhere}
 @keyframes pop{from{transform:scale(.85) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
 .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}.tag{transition:none}}
+@keyframes twinkle{50%{opacity:.35}}
+.bulb{animation:twinkle 1.6s ease-in-out infinite}.bulb:nth-child(2n){animation-delay:.8s}.bulb:nth-child(3n){animation-delay:.4s}
+@media(prefers-reduced-motion:reduce){.pop,.bulb{animation:none}.tag{transition:none}}
 .codes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.codes li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
-.codes b{flex:1 1 120px}.codes code{font:700 15px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.05em;overflow-wrap:anywhere;flex:1 1 140px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.codes li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.codes b{flex:1 1 120px}.codes code{font:600 15px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.03em;overflow-wrap:anywhere;flex:1 1 140px;color:var(--green)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 .overlay.on{display:flex}.dialog{max-width:400px;width:100%}
 .home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-.homebtn{min-height:150px;border-radius:18px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.homebtn small{font-weight:600;font-size:14px;opacity:.9}
-.homebtn.alt{background:var(--panel);color:var(--ink)}.homebtn.alt:hover{background:light-dark(#f3ead8,#174635)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-.top h2{color:var(--on);margin:0}.back{background:transparent;color:var(--on);border:2px solid rgba(255,255,255,.3)}.back:hover{background:rgba(255,255,255,.1)}
-.sect{margin-top:22px;padding-top:18px;border-top:2px solid var(--line)}
-.wish{background:light-dark(#f3ead8,#0c2d22);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0;text-align:left}
-.wish h3{margin:0 0 6px;font-size:17px}.wish ol{margin:0;padding-left:22px}.wish li{overflow-wrap:anywhere}
+.homebtn{min-height:140px;border-radius:18px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 22px rgba(20,60,40,.14)}
+.homebtn small{font-weight:500;font-size:14px;opacity:.92}
+.homebtn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.homebtn.alt:hover{background:var(--soft)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.top h2{margin:0}.back{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.back:hover{background:var(--soft)}
+.sect{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.wish{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0;text-align:left}
+.wish h3{margin:0 0 6px;font-size:16px;color:var(--green)}.wish ol{margin:0;padding-left:22px}.wish li{overflow-wrap:anywhere}
+:root[data-theme=dark] .wish h3{color:#7fd1a5}
 .wishform{display:grid;gap:8px;text-align:left;margin-top:8px}.wishform input{width:100%}
-.foot{color:#cfe0d6;font-size:14px;margin-top:22px}
+.foot{color:var(--muted);font-size:13px;margin-top:22px;text-align:center}
 [hidden]{display:none!important}
+@media(max-width:600px){.banner{aspect-ratio:auto;height:180px}.banner h1{max-width:68%}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Gift Exchange Draw</h1>
+<div class="banner" role="img" aria-label="Christmas banner with lights, trees and a gift">
+ <svg viewBox="0 0 800 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <defs>
+   <g id="tree"><path d="M0 -70 L26 -30 H14 L34 0 H-34 L-14 -30 H-26 Z" fill="#1f7a4d"/><path d="M0 -70 L26 -30 H14 L34 0 H0 Z" fill="#17643e"/><rect x="-5" y="0" width="10" height="12" fill="#6b3f22"/><path d="M-14 -30 L0 -36 L14 -30 M-20 -6 L0 -14 L20 -6" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/></g>
+   <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g fill="#fff" opacity=".35"><circle cx="60" cy="90" r="2"/><circle cx="180" cy="150" r="1.6"/><circle cx="320" cy="70" r="2"/><circle cx="430" cy="160" r="1.5"/><circle cx="520" cy="100" r="2.2"/><circle cx="700" cy="140" r="1.8"/><circle cx="760" cy="70" r="2"/><circle cx="260" cy="200" r="1.6"/></g>
+  <path d="M-10 18 Q 200 70 400 22 T 810 26" stroke="#3b2a1a" stroke-width="2" fill="none" opacity=".6"/>
+  <g>
+   <circle class="bulb" cx="40" cy="31" r="7" fill="#f2b632"/><circle class="bulb" cx="110" cy="45" r="7" fill="#7ee0a3"/><circle class="bulb" cx="180" cy="51" r="7" fill="#fff4c2"/>
+   <circle class="bulb" cx="250" cy="48" r="7" fill="#f2b632"/><circle class="bulb" cx="320" cy="37" r="7" fill="#9ad4ff"/><circle class="bulb" cx="390" cy="24" r="7" fill="#fff4c2"/>
+   <circle class="bulb" cx="460" cy="18" r="7" fill="#f2b632"/><circle class="bulb" cx="530" cy="22" r="7" fill="#7ee0a3"/><circle class="bulb" cx="600" cy="30" r="7" fill="#fff4c2"/>
+   <circle class="bulb" cx="670" cy="35" r="7" fill="#9ad4ff"/><circle class="bulb" cx="740" cy="33" r="7" fill="#f2b632"/>
+  </g>
+  <path d="M0 250 Q 150 205 300 240 T 560 232 T 800 222 V300 H0Z" fill="#fff" opacity=".92"/>
+  <path d="M0 272 Q 220 238 420 266 T 800 256 V300 H0Z" fill="#eef3f8"/>
+  <use href="#tree" transform="translate(585 236) scale(1.15)"/><use href="#tree" transform="translate(760 228) scale(1.4)"/><use href="#tree" transform="translate(470 252) scale(.75)"/>
+  <ellipse cx="672" cy="262" rx="70" ry="10" fill="#000" opacity=".12"/>
+  <circle cx="672" cy="190" r="90" fill="url(#glow)" opacity=".5"/>
+  <g transform="translate(672 205)">
+   <rect x="-55" y="-30" width="110" height="88" rx="6" fill="#e0a35a"/><rect x="-55" y="-30" width="55" height="88" rx="6" fill="#ecb46d"/>
+   <rect x="-62" y="-48" width="124" height="26" rx="5" fill="#f0bd79"/><rect x="-62" y="-48" width="62" height="26" rx="5" fill="#f6c98c"/>
+   <rect x="-9" y="-48" width="18" height="106" fill="#c62828"/>
+   <path d="M0 -48 C -30 -82 -64 -66 -40 -50 C -28 -42 -10 -46 0 -48 Z" fill="#d93434"/><path d="M0 -48 C 30 -82 64 -66 40 -50 C 28 -42 10 -46 0 -48 Z" fill="#b82424"/>
+   <circle cx="0" cy="-49" r="8" fill="#a51f1f"/>
+  </g>
+ </svg>
+ <h1>Christmas Exchange Gift</h1>
+</div>
 
 <section id="vHome">
  <p class="err" id="netErr" role="alert" style="color:#ffd2d2"></p>
