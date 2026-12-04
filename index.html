@@ -127,7 +127,9 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
   <div id="board">
    <h2>Tap your own name</h2>
    <p class="hint" style="margin-top:0">Then type your secret code to see who you're giving a gift to and add your wishlist.</p>
+   <input type="text" id="findIn" aria-label="Find your name" placeholder="Search your name" style="width:100%;margin-top:6px" autocomplete="off">
    <div class="tags" id="tags"></div>
+   <p class="hint" id="noMatch" hidden>No name matches that search.</p>
   </div>
   <div id="reveal" class="big" hidden></div>
   <div id="notYet" hidden><h2>Not ready yet</h2><p style="margin:0">The admin hasn't drawn names yet. Check back soon.</p></div>
@@ -148,8 +150,8 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='giftDraw.v3';
-const ROSTER={Pau:'Mango482',Don:'Banana719',CJ:'Grape356',Ruel:'Papaya604',Lorna:'Cherry237'};
+const KEY='giftDraw.v4';
+const ROSTER={"Ludivina":"Kiwi527","Dominguito Sr.":"Jackfruit967","Menie":"Melon681","Willy":"Banana836","Jasmin":"Lime486","Zara":"Durian550","Jaira":"Orange687","Perquil":"Peach952","Angie":"Coconut313","Aquil":"Calamansi501","Gian":"Fig423","Amir":"Pineapple533","Dom 2":"Guava542","Belle":"Strawberry800","Dylan":"Apricot898","Ying":"Santol757","Henry":"Atis317","Kyla":"Plum418","Zia":"Lemon284","Kari":"Avocado691","Pau":"Mango482","Oyoy":"Lychee110","Ann":"Blueberry786","Boboy":"Rambutan309","Bea":"Lanzones511","Lorna":"Cherry237","Ruel":"Papaya604","CJ":"Grape356"};
 const DEFAULT_PW='pau777';
 let st={names:Object.keys(ROSTER),pins:Object.values(ROSTER),pairs:null,seen:[],pw:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.names)&&Array.isArray(s.pins))st=s}catch(e){}
@@ -164,7 +166,7 @@ function draw(n){
   if(p.every((v,i)=>v!==i))return p}
  return null;
 }
-const FRUITS=['Apple','Mango','Banana','Grape','Cherry','Lemon','Peach','Pear','Melon','Kiwi','Papaya','Guava','Lychee','Orange','Plum','Coconut','Pineapple','Avocado','Lime','Berry','Durian','Rambutan','Calamansi','Strawberry'];
+const FRUITS=['Apple','Mango','Banana','Grape','Cherry','Lemon','Peach','Pear','Melon','Kiwi','Papaya','Guava','Lychee','Orange','Plum','Coconut','Pineapple','Avocado','Lime','Berry','Durian','Rambutan','Calamansi','Strawberry','Lanzones','Chico','Santol','Atis','Blueberry','Apricot','Fig','Jackfruit','Watermelon'];
 const norm=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function newCode(){const used=new Set(st.pins.map(norm));for(;;){const c=FRUITS[rnd(FRUITS.length)]+String(100+rnd(900));if(!used.has(norm(c)))return c}}
 
@@ -214,6 +216,10 @@ $('pwForm').onsubmit=async e=>{e.preventDefault();const v=$('newPw').value;
  st.pw=await hash(v);save();$('newPw').value='';$('pwNote').textContent='Passcode saved.'};
 
 /* draw */
+function filterTags(){const q=$('findIn').value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('#tags .tagbox').forEach(t=>{const on=!q||t.textContent.toLowerCase().includes(q);t.hidden=!on;if(on)n++});
+ $('noMatch').hidden=n>0||!q}
+$('findIn').addEventListener('input',filterTags);
 function bigTag(giver,giftee){return `<div class="bigtag pop"><div class="to">${esc(giver)}, you're giving a gift to</div><div class="who">${esc(giftee)}</div><div class="to">Keep it secret!</div></div>`}
 st.wish=st.wish||{};
 const wishesOf=n=>(st.wish[n.toLowerCase()]||[]).filter(Boolean);
@@ -239,7 +245,7 @@ $('tags').onclick=e=>{
   $('wishForm').onsubmit=ev2=>{ev2.preventDefault();
    st.wish[name.toLowerCase()]=[...$('wishForm').querySelectorAll('input')].map(x=>x.value.trim().slice(0,80));save();
    $('wishNote').textContent='Saved! Your Secret Santa will see it.'};
-  $('hideBtn').onclick=()=>{hideReveal();render()};$('hideBtn').focus()};
+  $('hideBtn').onclick=()=>{$('findIn').value='';hideReveal();render()};$('hideBtn').focus()};
  $('pinIn').focus();
 };
 
@@ -248,7 +254,7 @@ function render(){
  $('notYet').hidden=d;if($('reveal').hidden)$('board').hidden=!d;
  $('tags').innerHTML=d?st.names.map((n,i)=>`<div class="tagbox"><button class="tag${st.seen.includes(i)?' seen':''}" data-i="${i}"><span>${esc(n)}</span><small>${st.seen.includes(i)?'Already looked':'Tap to peek'}</small></button></div>`).join(''):'';
  $('chips').innerHTML=st.names.map((n,i)=>`<span class="chip">${esc(n)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||'<span class="hint">No one added yet.</span>';
- const extra=st.names.map((n,i)=>i).filter(i=>ROSTER[st.names[i]]!==st.pins[i]);
+ const extra=st.names.map((n,i)=>i).filter(i=>ROSTER[st.names[i]]!==st.pins[i]);filterTags();
  $('codes').innerHTML=extra.map(i=>`<li><b>${esc(st.names[i])}</b><code>${esc(st.pins[i])}</code></li>`).join('');
  $('codes').nextElementSibling.hidden=!extra.length;
  $('status').textContent=d?`Names drawn. ${st.seen.length} of ${st.names.length} have looked.`:`${st.names.length} people, not drawn yet`;
