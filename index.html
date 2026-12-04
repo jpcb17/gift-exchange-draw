@@ -79,6 +79,7 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
 <h1>Gift Exchange Draw</h1>
 
 <section id="vHome">
+ <p class="err" id="netErr" role="alert" style="color:#ffd2d2"></p>
  <p class="sub">Tap Draw to find out who you're giving a gift to. Only the admin can set up the names and do the drawing.</p>
  <div class="home">
   <button class="homebtn" id="goDraw">Draw<small>See who you're giving a gift to</small></button>
@@ -107,8 +108,11 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
   </form>
   <div class="chips" id="chips"></div>
   <p class="err" id="setupErr" role="alert"></p>
-  <ul class="codes" id="codes"></ul>
-  <p class="hint">New names get a fruit code here. Send it to them in Messenger.</p>
+  <details style="margin:6px 0 4px"><summary style="cursor:pointer;font-weight:700">Show everyone's codes</summary>
+   <p class="hint">New names get a fruit code automatically. Send each code in Messenger.</p>
+   <ul class="codes" id="codes" style="margin-top:10px"></ul>
+  </details>
+  <p class="hint" id="lockNote" hidden>Someone typed a wrong code too many times and is locked. <button class="ghost small" id="unlockBtn" type="button">Unlock everyone</button></p>
   <div class="bar"><span id="status" class="hint"></span><span class="row"><button class="ghost" id="clearBtn">Clear draw</button><button id="drawBtn">Draw names</button></span></div>
   <div class="sect">
    <h2>Change admin passcode</h2>
@@ -136,7 +140,7 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
  </div>
 </section>
 
-<p class="foot">Nobody can draw themselves, and each tag only opens with that person's secret code. Everything is saved on this device.</p>
+<p class="foot">Nobody can draw themselves, and each tag only opens with that person's secret code. Everything is saved online, so everyone can use their own phone.</p>
 </div>
 
 <div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
@@ -148,30 +152,25 @@ button:hover{background:var(--red2)}button:disabled{opacity:.45;cursor:not-allow
 
 <script>
 {
+/* ---- Supabase connection: fill these two in ---- */
+const SUPABASE_URL='__URL__';
+const SUPABASE_KEY='__KEY__';
+
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='giftDraw.v4';
-const ROSTER={"Ludivina":"Kiwi527","Dominguito Sr.":"Jackfruit967","Menie":"Melon681","Willy":"Banana836","Jasmin":"Lime486","Zara":"Durian550","Jaira":"Orange687","Perquil":"Peach952","Angie":"Coconut313","Aquil":"Calamansi501","Gian":"Fig423","Amir":"Pineapple533","Dom 2":"Guava542","Belle":"Strawberry800","Dylan":"Apricot898","Ying":"Santol757","Henry":"Atis317","Kyla":"Plum418","Zia":"Lemon284","Kari":"Avocado691","Pau":"Mango482","Oyoy":"Lychee110","Ann":"Blueberry786","Boboy":"Rambutan309","Bea":"Lanzones511","Lorna":"Cherry237","Ruel":"Papaya604","CJ":"Grape356"};
-const DEFAULT_PW='pau777';
-let st={names:Object.keys(ROSTER),pins:Object.values(ROSTER),pairs:null,seen:[],pw:null};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.names)&&Array.isArray(s.pins))st=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let admin=false;
-try{admin=sessionStorage.getItem(KEY+'.admin')==='1'}catch(e){}
-
-const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
-function draw(n){
- for(let t=0;t<1000;t++){const p=[...Array(n).keys()];
-  for(let i=n-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}
-  if(p.every((v,i)=>v!==i))return p}
- return null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MSG={wrong_passcode:'Wrong passcode.',not_drawn:"The admin hasn't drawn names yet.",need_three:'Add at least 3 people to draw names.',short_passcode:'Use at least 4 characters.',draw_failed:'Could not make a draw. Try again.',unknown_name:'That name is no longer on the list. Go back and refresh.'};
+async function api(fn,args={}){
+ const h={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
+ if(SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_KEY;
+ let r;
+ try{r=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}
+ catch(e){throw new Error("Can't reach the database. Check your internet and try again.")}
+ const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+ if(!r.ok){const m=(j&&j.message)||'';throw new Error(MSG[m]||"Something went wrong. Please try again.")}
+ return j;
 }
-const FRUITS=['Apple','Mango','Banana','Grape','Cherry','Lemon','Peach','Pear','Melon','Kiwi','Papaya','Guava','Lychee','Orange','Plum','Coconut','Pineapple','Avocado','Lime','Berry','Durian','Rambutan','Calamansi','Strawberry','Lanzones','Chico','Santol','Atis','Blueberry','Apricot','Fig','Jackfruit','Watermelon'];
-const norm=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'');
-function newCode(){const used=new Set(st.pins.map(norm));for(;;){const c=FRUITS[rnd(FRUITS.length)]+String(100+rnd(900));if(!used.has(norm(c)))return c}}
-
-/* password: kept as a hash on this device */
-async function hash(v){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gd:'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'plain:'+v}}
+let pass='';try{pass=sessionStorage.getItem('gx.pass')||''}catch(e){}
+let names={drawn:false,people:[]},adm=null;
 
 /* dialog */
 let ovCb=null;
@@ -180,87 +179,94 @@ const closeOv=()=>{$('ov').classList.remove('on');ovCb=null};
 $('ovNo').onclick=closeOv;$('ovYes').onclick=()=>{const c=ovCb;closeOv();c&&c()};
 $('ov').onclick=e=>{if(e.target===$('ov'))closeOv()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+function busy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.t=btn.textContent;btn.textContent='Please wait…'}else if(btn.dataset.t)btn.textContent=btn.dataset.t}
 
 /* views */
 const VIEWS=['vHome','vLogin','vAdmin','vDraw'];
-function show(v){for(const x of VIEWS)$(x).hidden=x!==v;hideReveal();render();window.scrollTo(0,0)}
+function show(v){for(const x of VIEWS)$(x).hidden=x!==v;window.scrollTo(0,0)}
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('vHome'));
-$('goDraw').onclick=()=>show('vDraw');
-$('goAdmin').onclick=()=>{if(admin)show('vAdmin');else{show('vLogin');$('loginErr').textContent='';$('pwIn').value='';$('pwIn').focus()}};
-$('loginForm').onsubmit=async e=>{e.preventDefault();
- const h=await hash($('pwIn').value),want=st.pw||await hash(DEFAULT_PW);
- if(h!==want){$('loginErr').textContent='Wrong passcode.';$('pwIn').select();return}
- admin=true;try{sessionStorage.setItem(KEY+'.admin','1')}catch(e){}show('vAdmin')};
-$('logoutBtn').onclick=()=>{admin=false;try{sessionStorage.removeItem(KEY+'.admin')}catch(e){}show('vHome')};
+$('goDraw').onclick=async()=>{show('vDraw');hideReveal();$('tags').innerHTML='<p class="hint">Loading names…</p>';$('notYet').hidden=true;
+ try{names=await api('gx_names');renderDraw()}catch(e){$('tags').innerHTML=`<p class="err">${esc(e.message)}</p>`}};
+$('goAdmin').onclick=async()=>{if(pass){try{adm=await api('gx_admin',{p_pass:pass});show('vAdmin');renderAdmin();return}catch(e){pass=''}}
+ show('vLogin');$('loginErr').textContent='';$('pwIn').value='';$('pwIn').focus()};
+$('loginForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;busy(b,true);
+ try{const p=$('pwIn').value;adm=await api('gx_admin',{p_pass:p});pass=p;try{sessionStorage.setItem('gx.pass',p)}catch(x){}show('vAdmin');renderAdmin()}
+ catch(err){$('loginErr').textContent=err.message;$('pwIn').select()}finally{busy(b,false)}};
+$('logoutBtn').onclick=()=>{pass='';adm=null;try{sessionStorage.removeItem('gx.pass')}catch(e){}show('vHome')};
 
 /* admin */
-const drawn=()=>!!st.pairs&&st.pairs.length===st.names.length;
-function changeList(fn){const go=()=>{fn();st.pairs=null;st.seen=[];save();render()};
- if(drawn())ask('Change the list?','This clears the current draw. You will need to draw names again.','Change it',go);else go()}
+async function adminCall(fn,args,btn){busy(btn,true);$('setupErr').textContent='';
+ try{const r=await api(fn,{p_pass:pass,...args});if(r&&r.people)adm=r;renderAdmin();return true}
+ catch(e){$('setupErr').textContent=e.message;return false}finally{busy(btn,false)}}
 function addNames(text){
- const parts=text.split(/[\n,;]+/).map(s=>s.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean),dup=[],add=[];
- for(const p of parts){if(st.names.concat(add).some(n=>n.toLowerCase()===p.toLowerCase()))dup.push(p);else add.push(p)}
- $('setupErr').textContent=dup.length?`Already on the list: ${dup.join(', ')}`:'';
- if(add.length)changeList(()=>{for(const p of add){st.names.push(p);st.pins.push(newCode())}});
+ const parts=text.split(/[\n,;]+/).map(s=>s.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean);
+ const have=adm.people.map(p=>p.name.toLowerCase());const dup=parts.filter(p=>have.includes(p.toLowerCase())),add=parts.filter(p=>!have.includes(p.toLowerCase()));
+ if(!add.length){$('setupErr').textContent=dup.length?`Already on the list: ${dup.join(', ')}`:'';return}
+ const go=()=>adminCall('gx_admin_add',{p_names:add},$('addForm').querySelector('button')).then(ok=>{if(ok&&dup.length)$('setupErr').textContent=`Already on the list: ${dup.join(', ')}`});
+ if(adm.drawn)ask('Change the list?','Adding people clears the current draw. You will need to draw names again.','Add and clear draw',go);else go();
 }
 $('addForm').onsubmit=e=>{e.preventDefault();addNames($('nameIn').value);$('nameIn').value='';$('nameIn').focus()};
 $('nameIn').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/[\n,;]/.test(t)){e.preventDefault();addNames(t)}});
-$('chips').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm;changeList(()=>{st.names.splice(i,1);st.pins.splice(i,1)})};
-function doDraw(){const p=draw(st.names.length);if(!p){$('setupErr').textContent='Could not make a draw. Try again.';return}
- st.pairs=p;st.seen=[];save();render();$('status').textContent='Names drawn! Everyone can now tap Draw.'}
-$('drawBtn').onclick=()=>{if(st.names.length<3){$('setupErr').textContent='Add at least 3 people to draw names.';return}
- if(drawn())ask('Redraw names?','Everyone gets a new match. Codes stay the same.','Redraw',doDraw);else doDraw()};
-$('clearBtn').onclick=()=>ask('Clear the draw?','Nobody will have a match until you draw again.','Clear',()=>{st.pairs=null;st.seen=[];save();render()});
+$('chips').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const n=adm.people[+b.dataset.rm].name;
+ ask(`Remove ${n}?`,adm.drawn?'This also clears the current draw. You will need to draw names again.':`${n} will be taken off the list.`,'Remove',()=>adminCall('gx_admin_remove',{p_name:n}))};
+$('drawBtn').onclick=()=>{const go=()=>adminCall('gx_admin_draw',{},$('drawBtn')).then(ok=>{if(ok)$('status').textContent='Names drawn! Everyone can now tap Draw.'});
+ if(adm.drawn)ask('Redraw names?','Everyone gets a new match. Codes and wishlists stay the same.','Redraw',go);else go()};
+$('clearBtn').onclick=()=>ask('Clear the draw?','Nobody will have a match until you draw again.','Clear',()=>adminCall('gx_admin_clear',{},$('clearBtn')));
+$('unlockBtn').onclick=()=>adminCall('gx_admin_unlock',{},$('unlockBtn'));
 $('pwForm').onsubmit=async e=>{e.preventDefault();const v=$('newPw').value;
  if(v.length<4){$('pwNote').textContent='Use at least 4 characters.';return}
- st.pw=await hash(v);save();$('newPw').value='';$('pwNote').textContent='Passcode saved.'};
+ try{await api('gx_admin_set_pass',{p_pass:pass,p_new:v});pass=v;try{sessionStorage.setItem('gx.pass',v)}catch(x){}$('newPw').value='';$('pwNote').textContent='Passcode saved.'}
+ catch(err){$('pwNote').textContent=err.message}};
+function renderAdmin(){
+ const P=adm.people;
+ $('chips').innerHTML=P.map((p,i)=>`<span class="chip">${esc(p.name)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="hint">No one added yet.</span>';
+ $('codes').innerHTML=P.map(p=>`<li><b>${esc(p.name)}</b><code>${esc(p.code)}</code></li>`).join('');
+ const looked=P.filter(p=>p.seen).length;
+ $('status').textContent=adm.drawn?`Names drawn. ${looked} of ${P.length} have looked.`:`${P.length} people, not drawn yet`;
+ $('drawBtn').textContent=adm.drawn?'Redraw':'Draw names';$('clearBtn').hidden=!adm.drawn;
+ $('lockNote').hidden=!P.some(p=>p.locked);
+}
 
 /* draw */
 function filterTags(){const q=$('findIn').value.trim().toLowerCase();let n=0;
  document.querySelectorAll('#tags .tagbox').forEach(t=>{const on=!q||t.textContent.toLowerCase().includes(q);t.hidden=!on;if(on)n++});
  $('noMatch').hidden=n>0||!q}
 $('findIn').addEventListener('input',filterTags);
+function hideReveal(){$('reveal').hidden=true;$('reveal').innerHTML='';$('board').hidden=!names.drawn}
+function renderDraw(){
+ $('notYet').hidden=names.drawn;if($('reveal').hidden)$('board').hidden=!names.drawn;
+ $('tags').innerHTML=names.people.map((p,i)=>`<div class="tagbox"><button class="tag${p.seen?' seen':''}" data-i="${i}"><span>${esc(p.name)}</span><small>${p.seen?'Already looked':'Tap to peek'}</small></button></div>`).join('');
+ filterTags();
+}
 function bigTag(giver,giftee){return `<div class="bigtag pop"><div class="to">${esc(giver)}, you're giving a gift to</div><div class="who">${esc(giftee)}</div><div class="to">Keep it secret!</div></div>`}
-st.wish=st.wish||{};
-const wishesOf=n=>(st.wish[n.toLowerCase()]||[]).filter(Boolean);
-function wishBox(giftee){const w=wishesOf(giftee);
+function wishBox(giftee,w){w=(w||[]).filter(Boolean);
  return `<div class="wish"><h3>${esc(giftee)}'s wishlist</h3>${w.length?`<ol>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="hint" style="margin:0">${esc(giftee)} hasn't added any wishes yet. Open your tag again later to check.</p>`}</div>`}
-function myWishForm(name){const w=st.wish[name.toLowerCase()]||[];
+function myWishForm(w){w=w||[];
  return `<div class="wish"><h3>Your wishlist</h3><p class="hint" style="margin:0">Add up to 3 gift ideas. Only the person who drew you will see them.</p>
  <form class="wishform" id="wishForm" autocomplete="off">${[0,1,2].map(k=>`<input type="text" maxlength="80" aria-label="Wish ${k+1}" placeholder="Wish ${k+1}" value="${esc(w[k]||'')}">`).join('')}
  <button type="submit">Save my wishlist</button><p class="hint" id="wishNote" role="status" style="margin:0"></p></form></div>`}
-function hideReveal(){$('reveal').hidden=true;$('reveal').innerHTML='';$('board').hidden=!drawn()}
 $('tags').onclick=e=>{
- const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,name=st.names[i];
+ const b=e.target.closest('[data-i]');if(!b)return;const name=names.people[+b.dataset.i].name;
  $('board').hidden=true;$('reveal').hidden=false;
  $('reveal').innerHTML=`<h2>Hi ${esc(name)}!</h2><p class="hint" style="margin-top:0">Type your secret code. Make sure nobody is looking.</p>
   <form id="pinForm" class="row" autocomplete="off"><input type="text" id="pinIn" aria-label="Your secret code" placeholder="e.g. Mango482" maxlength="20" autocapitalize="words" spellcheck="false"><button type="submit">Open my tag</button></form>
   <p class="err" id="pinErr" role="alert"></p><button class="ghost" id="backBtn">Not me, go back</button>`;
  $('backBtn').onclick=hideReveal;
- $('pinForm').onsubmit=ev=>{ev.preventDefault();
-  if(norm($('pinIn').value)!==norm(st.pins[i])){$('pinErr').textContent=`That's not ${name}'s code. Try again.`;$('pinIn').select();return}
-  if(!st.seen.includes(i)){st.seen.push(i);save()}
-  const giftee=st.names[st.pairs[i]];
-  $('reveal').innerHTML=bigTag(name,giftee)+wishBox(giftee)+myWishForm(name)+`<p class="hint">Done? Hide it before you pass the phone.</p><button id="hideBtn">Hide and pass on</button>`;
-  $('wishForm').onsubmit=ev2=>{ev2.preventDefault();
-   st.wish[name.toLowerCase()]=[...$('wishForm').querySelectorAll('input')].map(x=>x.value.trim().slice(0,80));save();
-   $('wishNote').textContent='Saved! Your Secret Santa will see it.'};
-  $('hideBtn').onclick=()=>{$('findIn').value='';hideReveal();render()};$('hideBtn').focus()};
+ $('pinForm').onsubmit=async ev=>{ev.preventDefault();const code=$('pinIn').value,btn=ev.submitter;busy(btn,true);let r;
+  try{r=await api('gx_reveal',{p_name:name,p_code:code})}catch(err){$('pinErr').textContent=err.message;busy(btn,false);return}
+  busy(btn,false);
+  if(r.error==='locked'){$('pinErr').textContent='Too many wrong tries. Ask the admin to unlock you.';return}
+  if(r.error){$('pinErr').textContent=`That's not ${name}'s code. Try again.`;$('pinIn').select();return}
+  const p=names.people.find(x=>x.name===name);if(p)p.seen=true;
+  $('reveal').innerHTML=bigTag(name,r.giftee)+wishBox(r.giftee,r.wishes)+myWishForm(r.mine)+`<p class="hint">Done? Tap below to hide it.</p><button id="hideBtn">Hide my tag</button>`;
+  $('wishForm').onsubmit=async ev2=>{ev2.preventDefault();const b2=ev2.submitter,v=[...$('wishForm').querySelectorAll('input')].map(x=>x.value.trim());busy(b2,true);
+   try{await api('gx_save_wishes',{p_name:name,p_code:code,w1:v[0],w2:v[1],w3:v[2]});$('wishNote').textContent='Saved! Your Secret Santa will see it.'}
+   catch(err){$('wishNote').textContent=err.message}finally{busy(b2,false)}};
+  $('hideBtn').onclick=()=>{$('findIn').value='';hideReveal();renderDraw()};$('hideBtn').focus()};
  $('pinIn').focus();
 };
-
-function render(){
- const d=drawn();
- $('notYet').hidden=d;if($('reveal').hidden)$('board').hidden=!d;
- $('tags').innerHTML=d?st.names.map((n,i)=>`<div class="tagbox"><button class="tag${st.seen.includes(i)?' seen':''}" data-i="${i}"><span>${esc(n)}</span><small>${st.seen.includes(i)?'Already looked':'Tap to peek'}</small></button></div>`).join(''):'';
- $('chips').innerHTML=st.names.map((n,i)=>`<span class="chip">${esc(n)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||'<span class="hint">No one added yet.</span>';
- const extra=st.names.map((n,i)=>i).filter(i=>ROSTER[st.names[i]]!==st.pins[i]);filterTags();
- $('codes').innerHTML=extra.map(i=>`<li><b>${esc(st.names[i])}</b><code>${esc(st.pins[i])}</code></li>`).join('');
- $('codes').nextElementSibling.hidden=!extra.length;
- $('status').textContent=d?`Names drawn. ${st.seen.length} of ${st.names.length} have looked.`:`${st.names.length} people, not drawn yet`;
- $('drawBtn').textContent=d?'Redraw':'Draw names';$('clearBtn').hidden=!d;
-}
-show(admin?'vAdmin':'vHome');
+if(SUPABASE_URL.startsWith('__')){$('netErr').textContent='The database is not connected yet.'}
+show('vHome');
 }
 </script>
 </body>
