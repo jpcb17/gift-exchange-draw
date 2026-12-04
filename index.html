@@ -166,7 +166,7 @@ async function api(fn,args={}){
  try{r=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}
  catch(e){throw new Error("Can't reach the database. Check your internet and try again.")}
  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
- if(!r.ok){const m=(j&&j.message)||'';throw new Error(MSG[m]||"Something went wrong. Please try again.")}
+ if(!r.ok){const m=(j&&j.message)||'';throw new Error(MSG[m]||("Something went wrong. Please try again."+(m?" ("+m+")":"")))}
  return j;
 }
 let pass='';try{pass=sessionStorage.getItem('gx.pass')||''}catch(e){}

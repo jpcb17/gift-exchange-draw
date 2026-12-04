@@ -133,7 +133,7 @@ begin
     end loop;
     insert into gx_people (name, code) values (n, c);
   end loop;
-  update gx_people set giftee_id = null, seen = false;
+  update gx_people set giftee_id = null, seen = false where id is not null;
   return gx_admin(p_pass);
 end $$;
 
@@ -141,7 +141,7 @@ create or replace function gx_admin_remove(p_pass text, p_name text) returns jso
 language plpgsql security definer set search_path = public as $$
 begin
   perform gx_check_admin(p_pass);
-  update gx_people set giftee_id = null, seen = false;
+  update gx_people set giftee_id = null, seen = false where id is not null;
   delete from gx_people where name = p_name;
   return gx_admin(p_pass);
 end $$;
@@ -164,7 +164,7 @@ begin
     exit when ok or tries > 5000;
   end loop;
   if not ok then raise exception 'draw_failed'; end if;
-  update gx_people set giftee_id = null;
+  update gx_people set giftee_id = null where id is not null;
   for i in 1 .. array_length(ids, 1) loop
     update gx_people set giftee_id = sh[i], seen = false where id = ids[i];
   end loop;
@@ -175,7 +175,7 @@ create or replace function gx_admin_clear(p_pass text) returns json
 language plpgsql security definer set search_path = public as $$
 begin
   perform gx_check_admin(p_pass);
-  update gx_people set giftee_id = null, seen = false;
+  update gx_people set giftee_id = null, seen = false where id is not null;
   return gx_admin(p_pass);
 end $$;
 
@@ -183,7 +183,7 @@ create or replace function gx_admin_unlock(p_pass text) returns json
 language plpgsql security definer set search_path = public as $$
 begin
   perform gx_check_admin(p_pass);
-  update gx_people set fails = 0;
+  update gx_people set fails = 0 where id is not null;
   return gx_admin(p_pass);
 end $$;
 
