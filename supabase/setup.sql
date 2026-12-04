@@ -39,7 +39,7 @@ select * from (values
   ('Aquil','Calamansi501'),
   ('Gian','Fig423'),
   ('Amir','Pineapple533'),
-  ('Dom 2','Guava542'),
+  ('Dom','Guava542'),
   ('Belle','Strawberry800'),
   ('Dylan','Apricot898'),
   ('Ying','Santol757'),
