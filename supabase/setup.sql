@@ -46,7 +46,7 @@ select * from (values
   ('Henry','Atis317'),
   ('Kyla','Suha418'),
   ('Zia','Dayap284'),
-  ('Kari','Abokado691'),
+  ('Kaki','Abokado691'),
   ('Pau','Mangga482'),
   ('Oyoy','Dalanghita110'),
   ('Ann','Balimbing786'),
@@ -59,8 +59,9 @@ select * from (values
 where not exists (select 1 from gx_people);
 
 -- Keep the original guests' names and codes up to date (Tagalog fruit codes)
-insert into gx_people (name, code) values ('Donna', 'Pakwan347') on conflict (name) do nothing;
 update gx_people set name = 'Dom' where name = 'Dom 2';
+update gx_people set name = 'Kaki' where name = 'Kari';
+delete from gx_people where name = 'Donna';
 update gx_people p set code = v.code from (values
   ('Ludivina','Kaimito527'),
   ('Dominguito Sr.','Langka967'),
@@ -81,7 +82,7 @@ update gx_people p set code = v.code from (values
   ('Henry','Atis317'),
   ('Kyla','Suha418'),
   ('Zia','Dayap284'),
-  ('Kari','Abokado691'),
+  ('Kaki','Abokado691'),
   ('Pau','Mangga482'),
   ('Oyoy','Dalanghita110'),
   ('Ann','Balimbing786'),
