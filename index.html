@@ -249,7 +249,7 @@ $('tags').onclick=e=>{
  const b=e.target.closest('[data-i]');if(!b)return;const name=names.people[+b.dataset.i].name;
  $('board').hidden=true;$('reveal').hidden=false;
  $('reveal').innerHTML=`<h2>Hi ${esc(name)}!</h2><p class="hint" style="margin-top:0">Type your secret code. Make sure nobody is looking.</p>
-  <form id="pinForm" class="row" autocomplete="off"><input type="text" id="pinIn" aria-label="Your secret code" placeholder="e.g. Mango482" maxlength="20" autocapitalize="words" spellcheck="false"><button type="submit">Open my tag</button></form>
+  <form id="pinForm" class="row" autocomplete="off"><input type="text" id="pinIn" aria-label="Your secret code" placeholder="e.g. Mangga482" maxlength="20" autocapitalize="words" spellcheck="false"><button type="submit">Open my tag</button></form>
   <p class="err" id="pinErr" role="alert"></p><button class="ghost" id="backBtn">Not me, go back</button>`;
  $('backBtn').onclick=hideReveal;
  $('pinForm').onsubmit=async ev=>{ev.preventDefault();const code=$('pinIn').value,btn=ev.submitter;busy(btn,true);let r;

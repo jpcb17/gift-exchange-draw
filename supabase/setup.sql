@@ -27,36 +27,69 @@ insert into gx_settings (id, admin_pass) values (1, 'pau777') on conflict (id) d
 
 insert into gx_people (name, code)
 select * from (values
-  ('Ludivina','Kiwi527'),
-  ('Dominguito Sr.','Jackfruit967'),
+  ('Ludivina','Kaimito527'),
+  ('Dominguito Sr.','Langka967'),
   ('Menie','Melon681'),
-  ('Willy','Banana836'),
-  ('Jasmin','Lime486'),
+  ('Willy','Saging836'),
+  ('Jasmin','Kamias486'),
   ('Zara','Durian550'),
-  ('Jaira','Orange687'),
-  ('Perquil','Peach952'),
-  ('Angie','Coconut313'),
-  ('Aquil','Calamansi501'),
-  ('Gian','Fig423'),
-  ('Amir','Pineapple533'),
-  ('Dom','Guava542'),
-  ('Belle','Strawberry800'),
-  ('Dylan','Apricot898'),
+  ('Jaira','Dalandan687'),
+  ('Perquil','Macopa952'),
+  ('Angie','Niyog313'),
+  ('Aquil','Kalamansi501'),
+  ('Gian','Sampalok423'),
+  ('Amir','Pinya533'),
+  ('Dom','Bayabas542'),
+  ('Belle','Guyabano800'),
+  ('Dylan','Siniguelas898'),
   ('Ying','Santol757'),
   ('Henry','Atis317'),
-  ('Kyla','Plum418'),
-  ('Zia','Lemon284'),
-  ('Kari','Avocado691'),
-  ('Pau','Mango482'),
-  ('Oyoy','Lychee110'),
-  ('Ann','Blueberry786'),
+  ('Kyla','Suha418'),
+  ('Zia','Dayap284'),
+  ('Kari','Abokado691'),
+  ('Pau','Mangga482'),
+  ('Oyoy','Dalanghita110'),
+  ('Ann','Balimbing786'),
   ('Boboy','Rambutan309'),
-  ('Bea','Lanzones511'),
-  ('Lorna','Cherry237'),
+  ('Bea','Lansones511'),
+  ('Lorna','Duhat237'),
   ('Ruel','Papaya604'),
-  ('CJ','Grape356')
+  ('CJ','Ubas356')
 ) v(name, code)
 where not exists (select 1 from gx_people);
+
+-- Keep the original guests' names and codes up to date (Tagalog fruit codes)
+update gx_people set name = 'Dom' where name = 'Dom 2';
+update gx_people p set code = v.code from (values
+  ('Ludivina','Kaimito527'),
+  ('Dominguito Sr.','Langka967'),
+  ('Menie','Melon681'),
+  ('Willy','Saging836'),
+  ('Jasmin','Kamias486'),
+  ('Zara','Durian550'),
+  ('Jaira','Dalandan687'),
+  ('Perquil','Macopa952'),
+  ('Angie','Niyog313'),
+  ('Aquil','Kalamansi501'),
+  ('Gian','Sampalok423'),
+  ('Amir','Pinya533'),
+  ('Dom','Bayabas542'),
+  ('Belle','Guyabano800'),
+  ('Dylan','Siniguelas898'),
+  ('Ying','Santol757'),
+  ('Henry','Atis317'),
+  ('Kyla','Suha418'),
+  ('Zia','Dayap284'),
+  ('Kari','Abokado691'),
+  ('Pau','Mangga482'),
+  ('Oyoy','Dalanghita110'),
+  ('Ann','Balimbing786'),
+  ('Boboy','Rambutan309'),
+  ('Bea','Lansones511'),
+  ('Lorna','Duhat237'),
+  ('Ruel','Papaya604'),
+  ('CJ','Ubas356')
+) v(name, code) where p.name = v.name and p.code <> v.code;
 
 create or replace function gx_norm(t text) returns text language sql immutable as
 $$ select upper(regexp_replace(coalesce(t,''), '[^A-Za-z0-9]', '', 'g')) $$;
@@ -121,7 +154,7 @@ end $$;
 create or replace function gx_admin_add(p_pass text, p_names text[]) returns json
 language plpgsql security definer set search_path = public as $$
 declare n text; c text;
-  fruits text[] := array['Apple','Mango','Banana','Grape','Cherry','Lemon','Peach','Pear','Melon','Kiwi','Papaya','Guava','Lychee','Orange','Plum','Coconut','Pineapple','Avocado','Lime','Durian','Rambutan','Calamansi','Strawberry','Lanzones','Chico','Santol','Atis','Blueberry','Apricot','Fig','Jackfruit','Watermelon'];
+  fruits text[] := array['Mangga','Saging','Ubas','Pakwan','Melon','Pinya','Niyog','Bayabas','Papaya','Kalamansi','Lansones','Rambutan','Santol','Atis','Chico','Abokado','Dalandan','Mansanas','Peras','Durian','Langka','Dayap','Kamias','Duhat','Kaimito','Macopa','Sampalok','Guyabano','Siniguelas','Balimbing','Suha','Dalanghita'];
 begin
   perform gx_check_admin(p_pass);
   foreach n in array p_names loop
