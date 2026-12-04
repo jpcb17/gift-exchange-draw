@@ -59,6 +59,7 @@ select * from (values
 where not exists (select 1 from gx_people);
 
 -- Keep the original guests' names and codes up to date (Tagalog fruit codes)
+insert into gx_people (name, code) values ('Donna', 'Pakwan347') on conflict (name) do nothing;
 update gx_people set name = 'Dom' where name = 'Dom 2';
 update gx_people p set code = v.code from (values
   ('Ludivina','Kaimito527'),
